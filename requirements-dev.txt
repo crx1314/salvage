@@ -1,0 +1,5 @@
+# 运行时依赖（见 requirements.txt）
+-r requirements.txt
+
+# 开发 / 端到端测试可选依赖
+playwright>=1.40

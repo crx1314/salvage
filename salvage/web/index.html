@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e0d0b">
+  <title>回捞 Salvage · 把误删的照片，从磁盘里捞回来</title>
+  <meta name="description" content="回捞 Salvage 是一个只读、本地离线的存储卡镜像恢复工具：拖入镜像自动找出被删除或被格式化的照片、视频和文档，先预览再下载恢复包。">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-phase="home">
+  <div class="page-grain" aria-hidden="true"></div>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <button class="brand" id="brandHome" type="button" aria-label="回捞 Salvage，回到首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none">
+          <rect x="2" y="2" width="30" height="30" rx="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 13.5c0-3.6 2.5-5.8 6.2-5.8 3 0 5.3 1.4 6.6 3.9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M23.4 7.2v5.1h-5.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 20.5c0 3.6-2.5 5.8-6.2 5.8-3 0-5.3-1.4-6.6-3.9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M10.6 26.8v-5.1h5.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="17" cy="17" r="2.6" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">回捞</span>
+      <span class="brand-latin">SALVAGE</span>
+    </button>
+
+    <div class="top-center" id="topCenter">
+      <span class="top-file"><i class="top-dot" aria-hidden="true"></i><span id="topFile">只读恢复工具</span></span>
+      <span class="top-rule" aria-hidden="true"></span>
+      <span class="top-note" id="topNote">删除的数据不会立刻消失</span>
+    </div>
+
+    <div class="top-actions">
+      <span class="safe-pill" id="safePill">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.6 13 3.5v4.2c0 3-2 5.1-5 6.7-3-1.6-5-3.7-5-6.7V3.5L8 1.6Z" stroke="currentColor" stroke-width="1.4"/><path d="m5.8 7.8 1.5 1.5 3-3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>只读 · 不回写源盘</span>
+      </span>
+      <button class="btn-outline btn-sm" id="btnTopAction" type="button" hidden>换一个镜像</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- ============ 首页 ============ -->
+    <section class="view view-home" id="view-home">
+      <div class="home-grid">
+        <div class="hero">
+          <div class="eyebrow">
+            <span class="eyebrow-tag">LOCAL-FIRST RECOVERY</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span class="eyebrow-text">本地离线 · 只读扫描</span>
+          </div>
+          <h1 class="hero-title">删掉的，<br><span class="title-accent">捞回来。</span></h1>
+          <p class="hero-lead">
+            存储卡格式化、照片误删、文件被覆盖——数据往往还躺在磁盘里，只是系统不再让你看见。<br>
+            把镜像交给回捞，自动找出还能救的照片、视频和文档：先看缩略图和完整度，再决定下载。
+          </p>
+          <ul class="hero-facts">
+            <li>
+              <span class="fact-no">01</span>
+              <div><strong>先预览，再恢复</strong><span>缩略图、原文件名、完整度与可修复说明，下载前就能确认值不值得救。</span></div>
+            </li>
+            <li>
+              <span class="fact-no">02</span>
+              <div><strong>只读，不碰原盘</strong><span>全程只读扫描，不回写源镜像；文件只在本机处理，不上传任何服务器。</span></div>
+            </li>
+            <li>
+              <span class="fact-no">03</span>
+              <div><strong>残片也能修</strong><span>尾部被覆盖的 JPEG 会保留可解码画面并重新封装；格式化后只剩字节的文件靠签名雕刻找回。</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="upload-wrap">
+          <div class="upload-stack upload-stack-a" aria-hidden="true"></div>
+          <div class="upload-stack upload-stack-b" aria-hidden="true"></div>
+          <div class="upload-card" id="uploadCard">
+            <div class="film-edge film-edge-top" aria-hidden="true"></div>
+            <div class="upload-head">
+              <span class="upload-kicker">INSERT CARD IMAGE</span>
+              <span class="upload-readonly"><i aria-hidden="true"></i>READ ONLY</span>
+            </div>
+            <div class="upload-zone" id="uploadZone">
+              <div class="sd-icon" aria-hidden="true">
+                <svg viewBox="0 0 96 112" fill="none">
+                  <defs>
+                    <linearGradient id="sdBody" x1="20" y1="12" x2="86" y2="104" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#f6efe2"/><stop offset="1" stop-color="#d9cfbb"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M24 8h38l18 18v68a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10V18a10 10 0 0 1 10-10Z" fill="url(#sdBody)"/>
+                  <path d="M62 8v12a6 6 0 0 0 6 6h12" fill="#b9ad96"/>
+                  <path d="M27 31v11M36 31v11M45 31v11M54 31v11" stroke="#1a1714" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="29" y="54" width="38" height="25" rx="4" fill="#1a1714"/>
+                  <path d="M39 70c2.6-1 3.7-2.7 3.7-5.1 0-2.4 1.6-4.1 3.9-4.1 2.2 0 3.9 1.1 4.9 3" stroke="#ff6a2b" stroke-width="2.8" stroke-linecap="round"/>
+                  <path d="M51.5 60.2v3.7h-3.7" stroke="#ff6a2b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="48" cy="94" r="2.4" fill="#ff6a2b"/>
+                </svg>
+                <span class="sd-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 44 24" fill="none"><path d="M3 12h36m0 0-7-7m7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <h2 class="upload-title">把存储卡镜像拖到这里</h2>
+              <p class="upload-sub">松手就开始扫描。不选分区、不设参数，剩下的自动跑完。</p>
+              <button class="btn-primary btn-lg" id="btnPick" type="button">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6.4A1.9 1.9 0 0 1 4.9 4.5h3l1.6 1.8h5.6A1.9 1.9 0 0 1 17 8.2v5.9a1.9 1.9 0 0 1-1.9 1.9H4.9A1.9 1.9 0 0 1 3 14.1V6.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.2 11.7h5.6m0 0-2-2m2 2-2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                选择镜像文件
+              </button>
+              <button class="text-btn demo-btn" id="btnDemo" type="button">
+                没有镜像？打开演示样本 <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="text-btn help-btn" id="btnHelp" type="button">
+                第一次用？看这里，3 步就会 <span class="arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="upload-foot">
+              <span>支持 <code>.img</code> <code>.dd</code> <code>.bin</code> <code>.iso</code></span>
+              <span class="foot-dot" aria-hidden="true"></span>
+              <span id="limitLabel">单个镜像最大 4.0 GB</span>
+            </div>
+            <div class="film-edge film-edge-bottom" aria-hidden="true"></div>
+          </div>
+
+          <div class="device-row" id="deviceRow" hidden>
+            <button class="device-btn" id="btnDrives" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 12.3h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.7" cy="12.2" r="1" fill="currentColor"/></svg>
+              <span>连接了存储卡？直接选择本机磁盘</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <p class="privacy-foot">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M5.4 7V5.3a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span>镜像只在本机处理，不会离开这台电脑。</span>
+            <span class="version-tag" id="footerVersion">v1.2.1</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="landing-foot" aria-hidden="true">
+        <span class="lf-left">SALVAGE / 回捞</span>
+        <span class="lf-line"></span>
+        <span class="lf-right">FAT12 / FAT16 / FAT32 / exFAT 目录恢复 · 原始签名雕刻 · 残缺 JPEG 重建 · 只读导出</span>
+      </div>
+    </section>
+
+    <!-- ============ 扫描中 ============ -->
+    <section class="view view-processing" id="view-processing" hidden>
+      <div class="process-shell">
+        <div class="process-top">
+          <div class="eyebrow">
+            <span class="eyebrow-tag">READ-ONLY SCAN</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span class="eyebrow-text" id="processEyebrow">正在读取镜像</span>
+          </div>
+          <h1 class="process-title">正在翻找<span class="title-accent">残影</span><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span></h1>
+          <p class="process-lead">不会改动源镜像。先读目录项，再逐段雕刻没有名字的残片，最后尝试修复受损的 JPEG。</p>
+        </div>
+
+        <div class="process-body">
+          <div class="scanner-panel">
+            <div class="scanner-head">
+              <span class="scanner-label" id="processFile">磁盘镜像</span>
+              <span class="scanner-readonly">只读通道 · 0 写入</span>
+            </div>
+            <div class="scanner-stage" aria-hidden="true">
+              <div class="scanner-track" id="scanCells"></div>
+              <div class="scanner-beam" id="scanBeam"></div>
+            </div>
+            <div class="scanner-readout">
+              <div class="readout-percent"><span id="scanPercent">00</span><small>%</small></div>
+              <div class="readout-meta">
+                <span id="scanRead">已读 0 B</span>
+                <span class="readout-rule"></span>
+                <span id="scanElapsed">扫描中</span>
+              </div>
+            </div>
+            <div class="scanner-foot">
+              <span>目录项</span><span>FAT 表</span><span>签名雕刻</span><span>完整性校验</span>
+            </div>
+          </div>
+
+          <ol class="steps-card" id="progressSteps" aria-label="扫描步骤">
+            <li data-step="0">
+              <span class="step-no">01</span>
+              <div class="step-copy"><b>只读打开镜像</b><small data-note>校验 SHA-256 指纹，记录源镜像大小</small></div>
+              <span class="step-mark" aria-hidden="true"></span>
+            </li>
+            <li data-step="1">
+              <span class="step-no">02</span>
+              <div class="step-copy"><b>识别分区与目录项</b><small data-note>沿 FAT12 / FAT16 / FAT32 / exFAT 目录树找出被删除的文件记录</small></div>
+              <span class="step-mark" aria-hidden="true"></span>
+            </li>
+            <li data-step="2">
+              <span class="step-no">03</span>
+              <div class="step-copy"><b>雕刻空闲空间</b><small data-note>扫描 JPEG / PNG / MP4 / PDF 的文件签名</small></div>
+              <span class="step-mark" aria-hidden="true"></span>
+            </li>
+            <li data-step="3">
+              <span class="step-no">04</span>
+              <div class="step-copy"><b>校验并尝试修复</b><small data-note>检查完整性，重封装尾部受损的 JPEG</small></div>
+              <span class="step-mark" aria-hidden="true"></span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="process-actions">
+          <span class="process-hint" id="processHint">通常只需要几秒。请不要关闭页面。</span>
+          <button class="btn-outline" id="btnCancel" type="button">取消扫描</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 结果 ============ -->
+    <section class="view view-result" id="view-result" hidden>
+      <div class="result-wrap">
+        <section class="summary-panel" aria-label="扫描结论">
+          <div class="summary-main">
+            <div class="summary-copy">
+              <div class="result-eyebrow">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="resultEyebrow">扫描完成 · 只读</span>
+              </div>
+              <h1 class="result-title">捞回 <span class="title-num" id="countNum">0</span> 个文件<span class="title-dot">。</span></h1>
+              <p class="result-sub" id="resultSub"></p>
+            </div>
+            <div class="summary-cta">
+              <button class="btn-primary btn-download" id="btnDownload" type="button">
+                <span class="dl-copy">
+                  <b id="dlTitle">下载恢复包</b>
+                  <small id="dlMeta">正在整理…</small>
+                </span>
+                <span class="dl-side">ZIP
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3.2v9.2m0 0 3.4-3.4M10 12.4 6.6 9M4 15.4h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </button>
+              <button class="text-btn detail-toggle" id="btnDetail" type="button" aria-expanded="false" aria-controls="detailPanel">
+                本次扫描详情 <span class="chev" aria-hidden="true">↓</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="relic-wrap">
+            <div class="relic-head">
+              <span class="relic-title">磁盘残影图</span>
+              <span class="relic-legend">
+                <span><i class="lg lg-found"></i>可恢复</span>
+                <span><i class="lg lg-live"></i>原有数据</span>
+                <span><i class="lg lg-free"></i>空白 / 未知</span>
+              </span>
+              <span class="relic-size" id="relicSize"></span>
+            </div>
+            <div class="relic-map" id="relicMap" role="img" aria-label="磁盘中可恢复残片、原有数据与空白区域的分布"></div>
+          </div>
+
+          <div class="detail-panel" id="detailPanel" hidden>
+            <div class="detail-grid" id="detailGrid"></div>
+            <div class="detail-notes">
+              <span class="detail-label">扫描备注</span>
+              <ul id="detailNotes"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="deck-section" aria-label="可恢复文件列表">
+          <div class="deck-bar">
+            <div class="filters" id="filters" role="tablist" aria-label="按类型筛选"></div>
+            <div class="select-tools">
+              <span class="selected-count" id="selectedCount">已选 0 / 0</span>
+              <button class="chip-btn" id="btnSelectAll" type="button">取消全选</button>
+            </div>
+          </div>
+          <div class="deck" id="deck"></div>
+          <div class="deck-empty" id="deckEmpty" hidden>这个分类里没有恢复项。</div>
+          <div class="deck-foot">
+            <span>点击任意卡片查看大图与恢复说明</span>
+            <span>恢复包内附「恢复清单.json」与 SHA-256 校验值</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ 错误 / 空结果 ============ -->
+    <section class="view view-error" id="view-error" hidden>
+      <div class="error-card">
+        <div class="error-visual" aria-hidden="true">
+          <div class="broken-film">
+            <span></span><span></span><span></span><span></span><span></span>
+            <i>NO SIGNAL</i>
+          </div>
+        </div>
+        <span class="eyebrow-tag error-tag">SCAN STOPPED / 未找到可恢复数据</span>
+        <h1 class="error-title" id="errorTitle">没捞到能恢复的文件。</h1>
+        <p class="error-text" id="errorText"></p>
+        <div class="error-actions">
+          <button class="btn-primary btn-lg" id="btnRetryPick" type="button">换一个镜像</button>
+          <button class="text-btn" id="btnErrorDemo" type="button">试试演示样本 <span class="arrow" aria-hidden="true">→</span></button>
+        </div>
+        <div class="error-tips" id="errorTips">
+          <b>提高恢复成功率的三件事</b>
+          <ul>
+            <li>发现误删后立刻停止向原存储卡拍照、录像或写入新文件。</li>
+            <li>把存储卡做成镜像再扫描：镜像和恢复包都放到另一块磁盘上。</li>
+            <li>若文件已被完全覆盖或清零，任何工具都无法凭空还原原始内容。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 拖拽提示 -->
+  <div class="drop-veil" id="dropVeil" hidden>
+    <div class="drop-box">
+      <span class="drop-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 9v22m0 0 8-8m-8 8-8-8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 34v3a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3v-3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </span>
+      <b>松手，开始只读扫描</b>
+      <span>不会写入或改动原文件</span>
+    </div>
+  </div>
+
+  <!-- 小白使用说明 -->
+  <div class="modal help-modal" id="helpModal" hidden>
+    <div class="modal-backdrop" data-close-help></div>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-tag">START HERE / 小白三步</span>
+          <h2 id="helpTitle">不用懂技术，照着做就行。</h2>
+        </div>
+        <button class="icon-btn" id="helpClose" type="button" aria-label="关闭使用说明">×</button>
+      </div>
+      <ol class="help-steps">
+        <li>
+          <span class="help-no" aria-hidden="true">1</span>
+          <div>
+            <b>准备一个“存储卡镜像”文件</b>
+            <p>如果你手里已经有一个以 <code>.img</code>、<code>.dd</code>、<code>.raw</code> 或 <code>.bin</code> 结尾的文件，直接跳到第 2 步。</p>
+            <p>如果只有存储卡：把卡插进读卡器，用做镜像的软件（Windows 上常用 Win32DiskImager 或 USB Image Tool）把整张卡读成一个 <code>.img</code> 文件，保存到电脑硬盘里。发现照片误删后，先不要再往卡里拍照或存新文件。</p>
+          </div>
+        </li>
+        <li>
+          <span class="help-no" aria-hidden="true">2</span>
+          <div>
+            <b>把镜像交给回捞</b>
+            <p>点下面的“选镜像开始”，找到刚才的 <code>.img</code> 文件；或者直接把文件拖进这个窗口。不用选分区、不用填参数，松手后会自动扫描。想先看看效果，可以点“先看演示样本”。</p>
+          </div>
+        </li>
+        <li>
+          <span class="help-no" aria-hidden="true">3</span>
+          <div>
+            <b>看预览，下载恢复包</b>
+            <p>绿色“完好”通常可以直接用；蓝色“可修复”是受损后重新封装的，点开确认画面；灰色“仅片段”只能保住原始字节。勾选想要的文件，点“下载恢复包”，解压到另一块硬盘就完成了。</p>
+          </div>
+        </li>
+      </ol>
+      <p class="help-safe">全程只读：不会改动源镜像，也不会把文件传到网上。大镜像需要等较长时间，请保持启动窗口开着。</p>
+      <div class="help-actions">
+        <button class="btn-primary" id="helpPick" type="button">选镜像开始</button>
+        <button class="text-btn" id="helpDemo" type="button">先看演示样本 <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本机磁盘选择 -->
+  <div class="modal" id="drivesModal" hidden>
+    <div class="modal-backdrop" data-close-drives></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="drivesTitle">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow-tag">ON-DEVICE SCAN</span>
+          <h2 id="drivesTitle">选择要扫描的本机磁盘</h2>
+        </div>
+        <button class="icon-btn" id="drivesClose" type="button" aria-label="关闭磁盘列表">×</button>
+      </div>
+      <p class="modal-lead">全程只读打开，不会回写。若提示权限不足，请用管理员 / <code>sudo</code> 重新启动，或先制作镜像再上传。</p>
+      <div class="drives-list" id="drivesList"></div>
+    </div>
+  </div>
+
+  <!-- 卡片详情 -->
+  <div class="lightbox" id="lightbox" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+      <button class="icon-btn lb-close" id="lbClose" type="button" aria-label="关闭详情">×</button>
+      <div class="lb-media" id="lbMedia"></div>
+      <div class="lb-info">
+        <div class="lb-tags" id="lbTags"></div>
+        <h2 class="lb-title" id="lbTitle"></h2>
+        <p class="lb-desc" id="lbDesc"></p>
+        <dl class="lb-facts" id="lbFacts"></dl>
+        <div class="lb-notes" id="lbNotes"></div>
+        <div class="lb-actions">
+          <button class="btn-primary" id="lbDownload" type="button">只下载这个</button>
+          <button class="chip-btn" id="lbSelectToggle" type="button">从恢复包移除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileInput" accept=".img,.dd,.bin,.raw,.iso,.001,application/octet-stream" hidden>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
