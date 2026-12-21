@@ -46,7 +46,7 @@
 
 ### Windows 小白版（推荐给不想碰命令行的人）
 
-解压 `Salvage-小白版-Windows.zip` 后，直接双击根目录的 **`START-HERE.bat`**：
+从 [Releases](https://github.com/crx1314/salvage/releases/latest) 下载 Windows 便携包（当前版本为 `Salvage-Windows-v1.2.1.zip`），解压后直接双击根目录的 **`START-HERE.bat`**：
 
 - 不需要安装 Python，也不需要联网安装依赖；Python 运行时、Pillow、PyMuPDF 都已打包在 `runtime/` 里。
 - 浏览器会自动打开，点“选镜像开始”或在页面里点“第一次用？看这里，3 步就会”。
